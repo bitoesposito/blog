@@ -1,0 +1,64 @@
+---
+title: 'Olio Suglia'
+description: "Il sito per vendere l'olio di un amico: scegli bottiglie e latte, e l'ordine su WhatsApp si scrive da solo."
+tags: ['React', 'Vite', 'WhatsApp', 'Cloudflare', 'Landing page']
+heroImage: './assets/cover.jpg'
+link: 'https://oliosuglia.it'
+pubDate: '2026-12-22'
+---
+
+Olio Suglia è l'extravergine che un amico vende direttamente, dagli uliveti di famiglia a Cerignola. Gli ho fatto il sito: scegli bottiglie e latte, premi un pulsante e si apre WhatsApp con l'ordine già scritto.
+
+import { ArrowRightIcon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Link } from '@/components/ui/link'
+import { Image } from 'astro:assets'
+import ordine from './assets/ordine.png'
+
+<div class="flex w-full justify-center">
+  <Link href="https://oliosuglia.it" target="_blank" className="w-full">
+    <Button variant="outline" size="lg" className="w-full justify-between">
+      Apri il sito
+      <ArrowRightIcon className="w-4 h-4" />
+    </Button>
+  </Link>
+</div>
+
+## Perché l'ho fatto
+
+Aveva iniziato da poco e vendeva come capitava: passaparola, messaggi su WhatsApp, giri di persona nei ristoranti. Il sito è un primo tentativo di mettere ordine. Formati, prezzi e modi per ricevere l'olio adesso stanno in una pagina sola, e basta mandare il link.
+
+## L'ordine che si scrive da solo
+
+Sul sito non si paga. La consegna e il pagamento si concordano parlando, e lui WhatsApp lo usava già, così ho fatto arrivare lì anche gli ordini.
+
+Scegli quante bottiglie e quante latte vuoi, poi se fartele spedire, riceverle a mano in zona o passare a ritirarle. Il totale si aggiorna mentre tocchi i pulsanti.
+
+<div class="flex justify-center">
+  <Image src={ordine} alt="Riepilogo dell'ordine sul telefono: spedizione in Italia, due bottiglie da 750 ml e una latta da 5 litri, totale 60 euro e il pulsante «Invia l'ordine»" width={350} densities={[2]} class="h-auto w-full max-w-[350px]" />
+</div>
+
+Quando premi «Invia l'ordine» si apre la chat con questo messaggio, e non resta che mandarlo:
+
+```text
+Ciao, vorrei ordinare l’olio Suglia:
+• 2 × Bottiglia 750 ml = 20 €
+• 1 × Latta 5 L = 40 €
+Totale prodotti: 60 €
+Consegna: Spedizione in Italia
+Come procediamo?
+```
+
+Chi lo riceve trova formati, quantità e totale sempre scritti allo stesso modo, senza doverli chiedere uno alla volta. Mandarlo non impegna: si compra solo dopo aver accettato il riepilogo, con il costo della consegna.
+
+Anche gli altri pulsanti funzionano così. Chi cerca un regalo, chi ha un ristorante e chi vuole vedere le analisi dell'olio finisce nella stessa chat, ognuno con il suo messaggio già pronto.
+
+Ogni volta che aggiorno il sito, un controllo rifà i conti dell'ordine che vedi qui sopra. Se il totale non torna, la versione nuova non va online.
+
+## Com'è andata
+
+Ho cominciato il 21 dicembre e il giorno dopo il sito era online, sul suo dominio.
+
+L'ho disegnato partendo dal telefono. Mentre scorri, il pulsante per ordinare resta in fondo allo schermo, e sparisce quando ce n'è già un altro in vista.
+
+Per vedere il messaggio che si scrive puoi comporre un ordine di prova su [oliosuglia.it](https://oliosuglia.it): finché non lo mandi tu, non parte niente.
