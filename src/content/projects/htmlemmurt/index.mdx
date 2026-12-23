@@ -1,0 +1,85 @@
+---
+title: 'htmlemmurt e par-o-css'
+description: "HTML e CSS in napoletano. Un pulsante si scrive <citofono>, e se scrivi <div> il compilatore ti dice che non è napoletano. Si provano dal browser."
+tags: ['Open source', 'Rust', 'WebAssembly', 'HTML', 'CSS', 'Vite', 'VS Code']
+heroImage: './assets/cover.png'
+link: 'https://bitoesposito.github.io/htmlemmurt/'
+repository: 'https://github.com/bitoesposito/htmlemmurt'
+pubDate: '2026-12-23'
+---
+
+htmlemmurt è HTML in napoletano, par-o-css è il CSS che gli va dietro. Scrivi `<citofono>` e nella pagina compare un pulsante vero, perché un compilatore traduce tutto nell'HTML e nel CSS che i browser già conoscono.
+
+import { ArrowRightIcon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Link } from '@/components/ui/link'
+import { Image } from 'astro:assets'
+import errore from './assets/errore.png'
+
+<div class="flex w-full flex-col gap-2 sm:flex-row">
+  <Link href="https://bitoesposito.github.io/htmlemmurt/" target="_blank" className="w-full">
+    <Button variant="outline" size="lg" className="w-full justify-between">
+      Prova htmlemmurt
+      <ArrowRightIcon className="w-4 h-4" />
+    </Button>
+  </Link>
+  <Link href="https://bitoesposito.github.io/par-o-css/" target="_blank" className="w-full">
+    <Button variant="outline" size="lg" className="w-full justify-between">
+      Prova par-o-css
+      <ArrowRightIcon className="w-4 h-4" />
+    </Button>
+  </Link>
+</div>
+
+## Perché l'ho fatto
+
+Federico, che conosco, ha creato [FratmScript](https://github.com/kkratterf/fratmscript), cioè JavaScript in napoletano. Volevo scriverci un'applicazione intera, con le pagine e lo stile nella stessa lingua. A ottobre ho cominciato dall'HTML e a novembre ho aggiunto il CSS.
+
+## Trovare le parole
+
+La prima versione aveva parole da dizionario e non mi convinceva. Volevo il napoletano che si sente per strada e che gira sui social, così il giorno stesso ho cambiato 32 nomi su 93.
+
+<div class="overflow-x-auto">
+
+| Nella pagina | Prima | Adesso |
+| --- | --- | --- |
+| Il corpo | `<cuorpo>` | `<panz>` |
+| Il titolo | `<strilla1>` | `<luccolone>` |
+| Un pulsante | `<scamazza>` | `<citofono>` |
+| Il campo per i testi lunghi | `<quaderno>` | `<ragionamento>` |
+| Il testo che si apre con un clic | `<dettaglie>` | `<spoiler>` |
+
+</div>
+
+Un luccolo è un urlo, quindi i titoli vanno da `<luccolone>` a `<luccolicchio>` man mano che si fanno piccoli. Il campo della password è di tipo `fattimiei`.
+
+Poi io e Federico abbiamo rivisto l'elenco parola per parola, e adesso i nostri due progetti usano lo stesso vocabolario. Per i campi obbligatori avevo scelto `poffozza`, ma è rimasto `obbligatorio`.
+
+## Un compilatore severo
+
+Se scrivi `<div>`, la parola inglese per un riquadro qualsiasi, htmlemmurt si ferma e ti suggerisce quella giusta.
+
+<div class="flex justify-center">
+  <Image src={errore} alt="Errore di compilazione nel playground: «<div> nun è napoletano. Vuoi dire <cascett>?»" width={400} densities={[2]} class="h-auto w-full max-w-[400px]" />
+</div>
+
+All'inizio rifiutava anche i nomi inglesi che una traduzione non ce l'avevano, quindi certe parti dell'HTML non si potevano usare. Adesso quei nomi passano così come sono.
+
+par-o-css segue la stessa regola, con le parole che FratmScript usa per lo stile. Qui il testo del pulsante diventa bianco e lo sfondo rosso quando ci passi sopra con il mouse:
+
+```css
+citofono:passanno {
+  culore: janco
+  sfunno-culore: russo
+}
+```
+
+Ci sono anche classi già pronte, come in Tailwind: `annascuso` nasconde un elemento, `appiccecato` lo tiene fermo mentre la pagina scorre.
+
+## Com'è andata
+
+Il playground, cioè la pagina dove si provano i due linguaggi, è scritto in htmlemmurt, FratmScript e par-o-css. Per VS Code c'è un'[estensione](https://marketplace.visualstudio.com/items?itemName=bitoesposito.htmlemmurt) che segna gli errori mentre scrivi.
+
+Lavorandoci ho trovato qualche limite in FratmScript e ho mandato a Federico le modifiche per risolverlo. Cinque sono entrate nel suo progetto.
+
+Il codice è aperto e i README spiegano tutto il resto: [htmlemmurt](https://github.com/bitoesposito/htmlemmurt) e [par-o-css](https://github.com/bitoesposito/par-o-css).
