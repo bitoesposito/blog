@@ -1,0 +1,53 @@
+---
+title: 'Le mie correzioni a Bootstrap Italia'
+description: "Bootstrap Italia è la libreria pensata per i siti della pubblica amministrazione. Ci ho trovato un bordo che spariva e una freccia di troppo, e ho mandato le correzioni a chi la sviluppa."
+pubDate: 2026-12-09
+tags: ['open-source', 'accessibilità', 'bootstrap-italia', 'css', 'design-system']
+---
+
+Bootstrap Italia è una raccolta di pulsanti, menu e moduli già pronti per i siti della pubblica amministrazione. Il codice è aperto, quindi chi trova un difetto può proporre una modifica. Finora ne ho proposte otto, compresa una per la versione React, e sono state accettate tutte.
+
+import { ArrowRightIcon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Link } from '@/components/ui/link'
+import { Image } from 'astro:assets'
+import prima from './assets/prima.png'
+import dopo from './assets/dopo.png'
+
+<div class="flex w-full justify-center">
+  <Link href="https://github.com/italia/bootstrap-italia/pulls?q=is%3Apr+author%3Abitoesposito" target="_blank" className="w-full">
+    <Button variant="outline" size="lg" className="w-full justify-between">
+      Guarda le modifiche su GitHub
+      <ArrowRightIcon className="w-4 h-4" />
+    </Button>
+  </Link>
+</div>
+
+## Perché l'ho fatto
+
+La prima è di dicembre 2025 e toglieva degli avvisi che comparivano compilando la libreria. Le altre sono nate quest'autunno, mentre lavoravo a una mappa per un ente pubblico. Ogni volta che dovevo aggirare un difetto nel mio progetto me lo segnavo, e il 24 ottobre ho mandato sei proposte in un giorno.
+
+## L'anello che non si vedeva
+
+Chi si sposta in una pagina con la tastiera ha bisogno di sapere su quale elemento si trova. Glielo dice un bordo scuro, l'anello di focus. Bootstrap Italia lo disegna all'esterno dell'elemento, ma la mia mappa riempiva tutta la pagina, e l'anello finiva sotto l'intestazione e fuori dallo schermo.
+
+<div class="flex flex-col items-center justify-center gap-4 sm:flex-row sm:items-start">
+  <Image src={prima} alt="Prima: la mappa è selezionata con la tastiera, ma non si vede nessun bordo" width={364} densities={[2]} class="h-auto w-full max-w-[364px] sm:w-1/2" />
+  <Image src={dopo} alt="Dopo: la mappa selezionata ha un bordo scuro su tutti e quattro i lati" width={364} densities={[2]} class="h-auto w-full max-w-[364px] sm:w-1/2" />
+</div>
+
+In tutte e due le immagini la mappa è selezionata, ma solo nella seconda si capisce.
+
+La libreria sapeva già disegnare l'anello verso l'interno. Lo faceva per pochi componenti, con le stesse righe ricopiate ogni volta, e io l'ho reso disponibile per qualsiasi elemento. Quando la modifica è stata accettata, chi cura il progetto mi ha indicato altri tre punti in cui l'anello veniva tagliato. Ho corretto anche quelli.
+
+## La prova sull'iPhone
+
+Negli elenchi a scelta multipla compariva la freccia dei menu a tendina, anche se l'elenco era già aperto. L'ho tolta e ho controllato il risultato dal computer, con Chromium e Firefox.
+
+Poi uno dei manutentori ha provato la modifica su un iPhone. Lì lo stesso elenco è chiuso, alto una riga, e senza la freccia non si capisce che si può aprire. Adesso la freccia sparisce solo sui dispositivi che non hanno il touch.
+
+## Com'è andata
+
+Sono modifiche piccole: quella della freccia è di nove righe. Per quasi tutte ho confrontato la pagina prima e dopo in due browser, alla larghezza di un computer e a quella di un telefono, e con l'iPhone non è bastato.
+
+Le ultime due sono state accettate il 9 dicembre e aspettano la prossima beta della versione 3. Le discussioni sono pubbliche: [l'anello](https://github.com/italia/bootstrap-italia/pull/1985), [gli altri tre punti](https://github.com/italia/bootstrap-italia/pull/2056) e [la freccia](https://github.com/italia/bootstrap-italia/pull/1990).
