@@ -1,6 +1,6 @@
 ---
 title: 'Televito'
-description: 'Replica del Televideo RAI nel browser: navigazione per numero di pagina, notizie ed economia dai feed RSS ufficiali, guida TV e meteo in tempo reale. React 19 e Vite, nessun backend. Documento delle funzioni: cosa fa ogni pagina e da dove arrivano i dati.'
+description: "Il Televideo rifatto nel browser: digiti il numero di pagina come sul telecomando e trovi la guida TV e il meteo del giorno."
 tags: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'RSS', 'SPA', 'PWA']
 heroImage: './assets/cover.png'
 link: 'https://tv.vitoesposito.it'
@@ -8,14 +8,12 @@ repository: 'https://github.com/bitoesposito/televito'
 pubDate: '2025-12-25'
 ---
 
-Televito replica il Televideo RAI nel browser: si digita un numero di pagina a tre cifre e la pagina cambia, esattamente come sul telecomando. Le notizie, l'economia e la cultura arrivano dai feed RSS ufficiali della RAI, la guida TV da Tivùlaguida e il meteo da Open-Meteo. Non c'è backend e non c'è database.
+Televito è il Televideo rifatto nel browser. Digiti un numero di tre cifre e la pagina cambia, come sul telecomando.
 
 import { ArrowRightIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Link } from '@/components/ui/link'
 import { Image } from 'astro:assets'
-import notizie from './assets/notizie.png'
-import dettaglio from './assets/dettaglio.png'
 import assente from './assets/assente.png'
 import mobile from './assets/mobile.png'
 
@@ -28,119 +26,34 @@ import mobile from './assets/mobile.png'
   </Link>
 </div>
 
-## Contesto
+## Perché l'ho fatto
 
-L'idea è nata al cenone di Natale a casa dei nonni, quando i parenti hanno aperto il Televideo sulla TV. Colori saturi, caratteri pixelati, navigazione a numeri: un'interfaccia ancora in servizio e lontanissima da come si progetta oggi. Il progetto è nato il pomeriggio dopo, come esperimento.
+L'idea è nata al cenone di Natale a casa dei nonni, quando i parenti hanno aperto il Televideo sulla TV. Colori accesi, caratteri a quadretti, pagine che si chiamano per numero: è ancora in servizio, ed è lontanissimo da come si progetta oggi. Il pomeriggio dopo ho cominciato a rifarlo.
 
-Il destinatario è chiunque apra il link per curiosità, quindi l'applicazione deve essere leggibile senza istruzioni e non chiede niente a nessuno: nessun account, nessuna preferenza da impostare, nessun dato salvato. La pagina 100 fa anche da biglietto da visita, con i contatti e il collegamento al blog.
+## Si naviga a numeri
 
-## Com'è fatta
+Le pagine principali sono cinque, ognuna con il suo colore: 100 indice, 200 notizie, 300 guida TV, 400 economia, 500 cultura. Anche le singole voci hanno un numero. La 301, per esempio, è il primo programma della guida TV: la digiti e leggi canale, orario e trama.
 
-È una single page application servita come file statici, senza alcun servizio dietro. Tutti i dati arrivano da API pubbliche chiamate direttamente dal browser, quindi l'applicazione funziona solo online e quello che mostra dipende dalla disponibilità di tre servizi esterni.
-
-<div class="overflow-x-auto">
-
-| Scelta | Cosa comporta |
-| --- | --- |
-| React 19 con Vite 7, TypeScript e Tailwind 4 | Build statica, nessun runtime da mantenere |
-| Nessun router: la pagina corrente è uno stato | L'indirizzo del browser non cambia mai, quindi una pagina non è condivisibile per link |
-| Stato in `useReducer` più un context | Nessuna libreria di stato per tre campi: pagina, cifre digitate, pagina renderizzata |
-| Nessun backend | Le chiavi non esistono perché le API usate sono aperte, e il costo di esercizio è quello di un hosting statico |
-| Manifest e `display: standalone` | Si installa sulla schermata Home e si apre a schermo intero, in verticale |
-
-</div>
-
-## Navigare per numero
-
-L'intestazione porta a sinistra la pagina corrente, preceduta da `P.` e seguita da un cursore lampeggiante, e a destra la data e un orologio che avanza ogni secondo.
-
-Si digita da qualunque punto della pagina: l'ascoltatore sta sulla finestra, non su un campo, e ignora la digitazione quando il fuoco è in un campo di testo o quando è premuto un tasto modificatore. Tre cifre confermano subito; una o due cifre confermano da sole dopo due secondi, così anche un numero incompleto porta da qualche parte. Incollare un testo funziona: le cifre vengono estratte e il resto scartato.
-
-Su schermo stretto le cifre stanno dentro un riquadro bordato che si accende al fuoco, perché senza tastiera fisica serve un bersaglio da toccare per aprire quella numerica. In fondo, a ogni misura, ci sono i cinque riquadri colorati delle sezioni, che portano alla stessa pagina senza passare dalle cifre.
+Non serve cliccare da nessuna parte, basta scrivere. Se ti fermi a una o due cifre, dopo due secondi il numero parte lo stesso. Sul telefono tocchi il riquadro in alto per aprire la tastiera, oppure usi i pulsanti colorati in fondo.
 
 <div class="flex justify-center">
-  <Image src={mobile} alt="Televito su schermo stretto: riquadro del numero di pagina, indice, riquadri delle sezioni" width={250} densities={[2]} class="h-auto w-[250px]" />
-</div>
-
-## Pagina 100: l'indice
-
-L'indice è diviso in due colonne: a sinistra la presentazione con i contatti e il meteo, a destra quattro riquadri di anteprima (ultime notizie, guida TV, economia, cultura), ognuno con il rimando alla sezione completa.
-
-I quattro riquadri di destra non vengono sempre mostrati tutti. Un hook misura l'altezza reale di ciascuno in un contenitore nascosto, sottrae intestazione e barra di navigazione dallo spazio disponibile e mostra solo quelli che ci stanno interi. È il motivo per cui su un telefono la colonna di destra sparisce del tutto e resta la sola presentazione: meglio niente che un riquadro tagliato a metà.
-
-## Le sezioni
-
-Le pagine principali sono cinque e ognuna ha un colore, che è lo stesso del riquadro nella barra di navigazione.
-
-<div class="overflow-x-auto">
-
-| Pagina | Sezione | Colore | Sorgente |
-| --- | --- | --- | --- |
-| 100 | Indice | Blu | Contenuto proprio, meteo e anteprime |
-| 200 | Notizie | Giallo | Feed RSS `rss101` del Televideo RAI |
-| 300 | Guida TV | Verde | API dei programmi in evidenza di Tivùlaguida |
-| 400 | Economia | Rosso | Feed RSS `rss130` del Televideo RAI |
-| 500 | Cultura | Ciano | Feed RSS `rss160` del Televideo RAI |
-
-</div>
-
-Notizie, economia e cultura elencano al massimo dieci voci; la guida TV mostra tutti i programmi in evidenza che l'API restituisce. Le voci sono numerate dalla 201 in poi per le notizie, dalla 301 per i programmi e così via. Il numero a sinistra è il modo per aprirle: è la stessa istruzione che c'è in fondo alla pagina, «digita il numero specifico per approfondire».
-
-<div class="flex justify-center">
-  <Image src={notizie} alt="Pagina 200: elenco delle notizie numerate da 201 in poi" width={480} densities={[2]} class="h-auto w-full max-w-[480px]" />
-</div>
-
-## Le pagine di dettaglio
-
-Le pagine da 201 a 299 sono le notizie, da 301 a 399 i programmi, da 401 a 499 l'economia, da 501 a 599 la cultura. L'ultima cifra è la posizione nell'elenco, quindi la 401 è la prima voce di economia. La pagina mostra il titolo nel colore della sezione e il testo integrale della voce; per i programmi TV, davanti al testo, vengono aggiunti il canale e l'orario.
-
-<div class="flex justify-center">
-  <Image src={dettaglio} alt="Pagina 401: titolo nel colore della sezione e testo integrale della voce" width={480} densities={[2]} class="h-auto w-full max-w-[480px]" />
+  <Image src={mobile} alt="Televito sul telefono: riquadro del numero di pagina, indice con contatti e meteo, pulsanti colorati delle sezioni" width={250} densities={[2]} class="h-auto w-[250px]" />
 </div>
 
 ## Segnale assente
 
-Un numero che non corrisponde a niente, o una voce che l'elenco non ha, porta alla schermata «segnale assente»: titolo rosso e una barra di risintonizzazione a dieci blocchi che si riempie in due secondi e mezzo. Al termine la navigazione riparte da sola verso l'indice della sezione da cui si veniva, e verso la 100 se non ce n'era una.
+Se il numero non esiste compare «Segnale assente», con una barra che si riempie a blocchi mentre la TV si risintonizza. Dopo due secondi e mezzo torni da solo all'indice.
 
 <div class="flex justify-center">
-  <Image src={assente} alt="Schermata «segnale assente» con la barra di risintonizzazione a blocchi" width={480} densities={[2]} class="h-auto w-full max-w-[480px]" />
+  <Image src={assente} alt="Schermata «Segnale assente» alla pagina 999, con la barra di risintonizzazione a metà" width={480} densities={[2]} class="h-auto w-full max-w-[480px]" />
 </div>
 
-## I dati e la cache
+## L'effetto della vecchia TV
 
-I feed RSS della RAI sono XML e arrivano da un dominio che non concede CORS, quindi passano per il convertitore pubblico `rss2json`, che li restituisce in JSON leggibile dal browser. La guida TV e il meteo espongono già JSON e si chiamano direttamente. Il meteo è fissato su Cerignola, con le coordinate scritte nel codice, e riporta la condizione corrente tradotta in una delle sei parole del Televideo: sereno, nuvoloso, nebbia, pioggia, neve, variabile.
+I colori sono quelli del Televideo, senza sfumature, e il carattere si chiama PublicPixel. Sopra la pagina passano le righe orizzontali del tubo catodico e un tremolio leggero: ogni tre secondi la luminosità scende al 97% per un attimo. Ho disattivato anche la selezione del testo, perché l'evidenziazione azzurra rovinava l'illusione.
 
-Davanti a tutte e tre le sorgenti c'è la stessa cache in memoria, con validità di dieci minuti e una regola in più: se la chiamata fallisce e in cache c'è una risposta scaduta, viene servita quella. Una pagina con dati vecchi di un'ora è più utile di una pagina vuota, e il Televideo vero non è mai istantaneo.
+## Cosa va in onda
 
-## L'aspetto
+La guida TV e il meteo sono quelli del giorno. Le notizie le prendevo dai feed del Televideo vero, che adesso non rispondono più a quell'indirizzo, quindi per ora le pagine 200, 400 e 500 sono vuote.
 
-Il carattere è PublicPixel, caricato come file locale. La tavolozza è quella del televideo: nero, bianco, giallo, blu, rosso, verde e ciano, senza sfumature né mezzi toni.
-
-Sopra tutto passano due effetti da tubo catodico. Le scanline sono un gradiente ripetuto a righe orizzontali, in uno strato fisso che copre la finestra, non intercetta i click e si fonde in moltiplicazione con la pagina sotto. Il tremolio è un'animazione di tre secondi che abbassa la luminosità al 97% per una frazione di ciclo. La selezione del testo è disattivata, perché un'evidenziazione azzurra su una pagina di televideo rompe l'illusione più di quanto serva.
-
-## Cosa l'applicazione non fa
-
-- Non cambia indirizzo. Non essendoci un router, la pagina corrente vive solo nello stato: ricaricando si torna alla 100 e non si può mandare a qualcuno il link di una notizia.
-- Non funziona senza rete. Il manifest la rende installabile, ma non c'è service worker e tutti i contenuti arrivano da API esterne a ogni avvio.
-- Non ha una ricerca e non ha un archivio: si vedono le dieci voci correnti di ogni feed, e quelle di ieri non esistono più.
-- Non salva niente sul dispositivo, nemmeno le preferenze, perché non ce ne sono.
-- Non replica l'intero Televideo. Le pagine sono cinque, scelte tra quelle che hanno un feed pubblico corrispondente.
-
-<details class="my-4 rounded-lg border border-border bg-muted/30">
-<summary class="cursor-pointer px-4 py-2 font-medium hover:bg-muted/50">Glossario</summary>
-<div class="px-4 pb-4">
-
-<div class="overflow-x-auto">
-
-| Termine | Significato |
-| --- | --- |
-| SPA | Single page application: un solo documento HTML, i cambi di schermata avvengono in JavaScript |
-| RSS | Formato XML con cui un sito pubblica l'elenco dei propri contenuti recenti |
-| CORS | Regola del browser che impedisce a una pagina di leggere una risposta da un altro dominio se questo non lo consente |
-| Cache stale | Risposta scaduta tenuta da parte e servita comunque quando la chiamata di aggiornamento fallisce |
-| PWA | Applicazione web installabile: si aggiunge alla schermata Home e si apre senza barra del browser |
-
-</div>
-
-</div>
-</details>
+La 100 fa anche da biglietto da visita, con i miei contatti. Il codice è aperto, [su GitHub](https://github.com/bitoesposito/televito).

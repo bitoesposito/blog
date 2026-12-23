@@ -1,6 +1,6 @@
 ---
 title: 'ISS / Satellite Tracker App'
-description: "Tracciamento della Stazione Spaziale Internazionale su mappa 2D e globo 3D, con telemetria in tempo reale, orbite dei CubeSat e calcolo dei passaggi su un'area di interesse. React 19 e ArcGIS Maps SDK, interfaccia Calcite, deploy su Cloudflare Workers. Documento delle funzioni: cosa fa ogni modalità e da dove arrivano i dati."
+description: "La Stazione Spaziale Internazionale in tempo reale, su mappa e su globo 3D, e i passaggi dei piccoli satelliti sopra un'area a scelta."
 tags: ['React', 'TypeScript', 'ArcGIS Maps SDK', 'Calcite Components', 'Esri', 'Redux Toolkit', 'satellite.js', 'Cloudflare Workers', 'SSE', '3D WebGL']
 heroImage: './assets/cover.jpg'
 link: 'https://iss.vitoesposito.it/'
@@ -8,121 +8,47 @@ repository: 'https://github.com/bitoesposito/wt-iss-app'
 pubDate: '2026-06-20'
 ---
 
-Satellite Tracker segue la Stazione Spaziale Internazionale in tempo reale su una mappa 2D e su un globo 3D, mostrandone posizione, telemetria e parametri orbitali. In una seconda modalità disegna le orbite dei satelliti CubeSat e calcola quando passeranno sopra un'area scelta sulla mappa.
+Satellite Tracker mostra dov'è la Stazione Spaziale Internazionale in questo momento, su una mappa o su un globo 3D. Sa anche dirti quando certi piccoli satelliti passeranno sopra un punto a tua scelta.
 
 import { ArrowRightIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Link } from '@/components/ui/link'
 import { Image } from 'astro:assets'
-import pannello from './assets/pannello.png'
 import globo from './assets/globo.jpg'
-import mobile from './assets/mobile.png'
 
 <div class="flex w-full justify-center">
   <Link href="https://iss.vitoesposito.it/" target="_blank" className="w-full">
     <Button variant="outline" size="lg" className="w-full justify-between">
-      Apri l'applicazione
+      Apri l'app
       <ArrowRightIcon className="w-4 h-4" />
     </Button>
   </Link>
 </div>
 
-## Contesto
+## Perché l'ho fatta
 
-Da marzo 2026 lavoro come sviluppatore front-end in Where Tech, azienda che opera nell'ecosistema Esri. Entrare in quel mondo significava imparare due strumenti nuovi: l'**ArcGIS Maps SDK for JavaScript** per i dati spaziali e i **Calcite Components**, il design system con cui Esri costruisce le proprie applicazioni.
+Da marzo 2026 lavoro come sviluppatore front-end in Where Tech, dove si usano gli strumenti di Esri per le mappe. Per me erano nuovi, e per impararli mi serviva un progetto che li mettesse alla prova: dati in diretta, una mappa, un globo in 3D. La Stazione Spaziale aveva tutto.
 
-L'applicazione è nata come progetto di apprendimento, scelta per un dominio abbastanza ricco da costringere a usare l'SDK a fondo: dati in tempo reale, propagazione orbitale, mappa piana, globo tridimensionale e un'interfaccia costruita interamente con i componenti Esri. Sul ramo `angular` esiste la stessa applicazione riscritta con Angular, come secondo esercizio sullo stesso dominio.
+## Dov'è adesso
 
-## Com'è fatta
-
-<div class="overflow-x-auto">
-
-| Scelta | Cosa comporta |
-| --- | --- |
-| ArcGIS Maps SDK 4.34 con `@arcgis/map-components` | Mappa e scena sono custom element, quindi i React hook devono attendere l'inizializzazione asincrona della vista prima di agganciare livelli e grafica |
-| Interfaccia interamente in Calcite Components | Struttura, pannelli e controlli arrivano dal design system Esri; Tailwind resta per il layout di contorno |
-| Redux Toolkit con tre slice (`iss`, `satellites`, `viewMode`) | Lo stato della telemetria è separato dal catalogo satelliti e dalla modalità attiva |
-| satellite.js per la propagazione SGP4 | I calcoli orbitali girano nel browser, senza servizi dietro |
-| Cloudflare Worker con Workers e Assets | Il Worker serve i file statici e inoltra `/api/*` all'API della telemetria, sullo stesso origin |
-
-</div>
-
-Il proxy nel Worker esiste per un motivo preciso. La telemetria arriva da un dominio diverso e il browser bloccherebbe la richiesta per CORS, quindi le chiamate passano dallo stesso origin del sito. La risposta viene ricostruita in streaming e le intestazioni `content-encoding` e `content-length` vengono rimosse, perché un corpo già decodificato che il browser prova a decodificare di nuovo rompe la lettura del flusso SSE.
-
-## La shell e le due modalità
-
-L'applicazione è una `calcite-shell`: intestazione in alto, barra delle azioni a sinistra con due voci, ISS e Satelliti, e un pannello laterale che cambia contenuto con la modalità.
-
-Il pannello è agganciato al lato sui monitor e diventa una sovrapposizione sotto i 768 px, dove parte chiuso per lasciare subito la mappa visibile. Un clic sulla modalità già attiva apre e chiude il pannello; un clic sull'altra modalità cambia vista e apre il pannello. Il componente mappa viene rimontato al cambio di modalità, così la vista satellitare riparte pulita invece di ereditare inquadratura e livelli di quella ISS.
+La stazione vola a poco più di 420 km di quota e a circa 27.600 km/h: fa il giro della Terra in un'ora e mezza. Sulla mappa la vedi spostarsi, con la scia delle posizioni precedenti e la linea dell'orbita. In 3D è un modellino messo alla sua quota reale sopra il globo.
 
 <div class="flex justify-center">
-  <Image src={mobile} alt="Layout sotto i 768 px: pannello a sovrapposizione, chiuso all'avvio" width={250} densities={[2]} class="h-auto w-[250px]" />
+  <Image src={globo} alt="Il modello della Stazione Spaziale sopra il globo, nella vista 3D" width={480} densities={[2]} class="h-auto w-full max-w-[480px]" />
 </div>
 
-## Modalità ISS: mappa e globo
+Il pannello a lato riporta posizione, quota e velocità aggiornate di continuo, e dice se in quel momento la stazione è alla luce del Sole o in ombra.
 
-La modalità ISS tiene due viste sovrapposte, una `arcgis-map` piana e una `arcgis-scene` tridimensionale, entrambe sulla basemap scura di Esri. Il selettore 2D/3D in alto a destra scambia quale delle due è visibile, e nel passaggio l'inquadratura viene riportata da una all'altra convertendo la scala in funzione del coseno della latitudine, così il livello di zoom resta coerente. In alto a sinistra ci sono i controlli di navigazione dell'SDK: zoom, rotazione e bussola.
+Per disegnare l'orbita su una mappa piatta c'è voluta un'attenzione in più. Quando la stazione esce dal bordo destro rientra da quello sinistro, e la linea taglierebbe tutta la mappa per ricongiungersi. L'app riconosce quel punto e la spezza in due.
 
-Nella vista piana la stazione è un simbolo con la scia delle posizioni precedenti. Nella scena è un modello glTF collocato alla quota reale. In entrambe viene disegnata l'orbita completa, propagata in avanti dai dati TLE: sulla mappa piana la polilinea viene spezzata quando la differenza di longitudine tra due punti supera i 180 gradi, altrimenti l'attraversamento dell'antimeridiano comparirebbe come un segmento orizzontale che taglia la mappa da un bordo all'altro.
+## I satelliti piccoli
 
-<div class="flex justify-center">
-  <Image src={globo} alt="Vista 3D: modello della stazione alla quota reale sopra il globo" width={480} densities={[2]} class="h-auto w-full max-w-[480px]" />
-</div>
+La seconda modalità è dedicata ai CubeSat, satelliti costruiti con moduli da dieci centimetri di lato. In elenco ce n'è un'ottantina: scegli quelli che ti interessano e le loro orbite compaiono sul globo.
 
-## Il pannello della stazione
+Poi puoi chiedere quando passeranno sopra un posto. Metti un punto sul globo, scegli il raggio e un periodo di sei giorni al massimo, e l'app controlla la posizione di ogni satellite minuto per minuto. Alla fine hai l'elenco dei passaggi. I calcoli li fa tutti il browser.
 
-Il pannello porta quattro valori di posizione, aggiornati in continuo: latitudine, longitudine, altitudine e velocità. Sotto ci sono l'orario dell'ultimo dato ricevuto con l'indicatore `Live` e l'interruttore «Segui automaticamente», attivo all'avvio, che mantiene la vista centrata sulla stazione.
+## Com'è andata
 
-La sezione dei parametri orbitali riporta apoapsi, periapsi, inclinazione, eccentricità, periodo, numero di rivoluzione, beta angle e velocità orbitale, con un distintivo che dichiara se la stazione è `In luce` o `In ombra`. Finché i dati non arrivano, al posto dei valori compaiono «Recupero posizione ISS…» e «In attesa dei dati orbitali…».
+La prima versione è di aprile 2026, quella online di giugno. Ne esiste anche una in Angular, sempre per esercizio.
 
-<div class="flex justify-center">
-  <Image src={pannello} alt="Pannello ISS: telemetria, segui automaticamente, parametri orbitali, esposizione solare" width={400} densities={[2]} class="h-auto w-full max-w-[400px]" />
-</div>
-
-## Da dove arrivano i dati
-
-La posizione della stazione arriva da uno stream **SSE** sottoscritto con `EventSource`: il server manda un evento a ogni aggiornamento e il client non interroga nulla. Lo stream emette molto più spesso di quanto serva a disegnare, quindi tra due posizioni memorizzate passano almeno tre secondi, il che tiene fluide sia la scia sia il ricentraggio. Quando la scheda va in secondo piano la sottoscrizione viene chiusa e riaperta al ritorno, così una scheda dimenticata non tiene aperta una connessione.
-
-Le orbite vengono da Celestrak in formato TLE: il catalogo numero 25544 per la stazione, il gruppo `cubesat` per i satelliti. Da lì la propagazione SGP4 di satellite.js calcola le posizioni, convertite da coordinate inerziali a geografiche con il tempo siderale di Greenwich. La stessa funzione serve sia alla traiettoria della stazione sia al calcolo dei passaggi satellitari.
-
-## Modalità satelliti
-
-La seconda modalità scarica il catalogo CubeSat da Celestrak alla prima apertura e lo elenca nel pannello, con un campo «Filtra satelliti», un contatore dei selezionati e la selezione multipla. I satelliti scelti vengono disegnati sul globo con le rispettive tracce orbitali. Il pannello ha i propri stati di caricamento e di errore, perché il catalogo è un servizio esterno che può non rispondere.
-
-## Satellite Orbit Tracker
-
-Dentro la scena satellitare, in un cassetto apribile dal bordo della mappa, c'è lo strumento che calcola i passaggi. Il flusso è in quattro passi: si disegna un punto sul globo, si definisce attorno un'**area di interesse** in chilometri, si scelgono data e ora di inizio e fine, si avvia il calcolo.
-
-Il raggio predefinito è 100 km e il minimo accettato è 10. L'intervallo non può superare sei giorni e deve finire dopo che è iniziato. Finché manca qualcosa, al posto del pulsante attivo compare l'elenco dei requisiti mancanti, scritti con le stesse parole dei controlli: «Area di interesse di almeno 10 km», «Intervallo valido: fine dopo l'inizio, max 6 giorni».
-
-Il calcolo propaga ogni satellite selezionato minuto per minuto, proietta la posizione al suolo, le costruisce attorno un buffer e verifica l'intersezione con l'area. Ogni finestra di sovrapposizione diventa un passaggio nell'elenco dei risultati, con il totale in testa.
-
-## Cosa l'applicazione non fa
-
-- Non funziona senza rete. Telemetria e cataloghi sono servizi esterni chiamati a ogni sessione, e non c'è niente in cache.
-- Non conserva niente tra una visita e l'altra: nessun account, nessuna preferenza salvata, nessuna area di interesse memorizzata.
-- Non esporta i risultati dei passaggi, che restano nell'elenco a schermo.
-- Non copre l'intero catalogo orbitale: i satelliti disponibili sono quelli del gruppo CubeSat di Celestrak.
-- Non ha una versione italiana e una inglese: l'interfaccia è in italiano, i nomi dei parametri orbitali restano nella forma tecnica di uso comune.
-
-<details class="my-4 rounded-lg border border-border bg-muted/30">
-<summary class="cursor-pointer px-4 py-2 font-medium hover:bg-muted/50">Glossario</summary>
-<div class="px-4 pb-4">
-
-<div class="overflow-x-auto">
-
-| Termine | Significato |
-| --- | --- |
-| TLE | Two-Line Element set: due righe di testo che descrivono l'orbita di un oggetto in un dato istante |
-| SGP4 | Modello di propagazione che, dato un TLE, calcola la posizione dell'oggetto a un istante successivo |
-| SSE | Server-Sent Events: connessione in cui il server invia aggiornamenti al browser senza essere interrogato |
-| CORS | Regola del browser che impedisce a una pagina di leggere una risposta da un altro dominio se questo non lo consente |
-| Basemap | Livello di sfondo della mappa, sopra cui si disegnano i dati |
-| Apoapsi e periapsi | Punto più lontano e punto più vicino dell'orbita rispetto alla Terra |
-| Beta angle | Angolo tra il piano orbitale e la direzione del Sole; determina quanto tempo l'oggetto passa in luce |
-| CubeSat | Satelliti miniaturizzati costruiti su un modulo standard da 10 cm di lato |
-
-</div>
-
-</div>
-</details>
+Il codice è aperto: [versione React](https://github.com/bitoesposito/wt-iss-app) e [versione Angular](https://github.com/bitoesposito/wt-iss-app/tree/angular).

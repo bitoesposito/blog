@@ -1,129 +1,61 @@
 ---
 title: 'DuoSync'
-description: "Applicazione web per trovare il tempo libero in comune: ognuno segna i propri impegni della giornata e due timeline mostrano la disponibilità personale e quella condivisa. Next.js con PostgreSQL, notifiche push, installabile. Documento delle funzioni: cosa fa ogni schermata e come si calcola la disponibilità."
-tags: ['Next.js', 'TypeScript', 'PostgreSQL', 'Drizzle ORM', 'PWA', 'Push Notifications', 'Tailwind CSS', 'Radix UI']
+description: "Per trovare un'ora libera in comune: ognuno segna i suoi impegni e due barre mostrano quando sei libero tu e quando lo sono tutti."
+tags: ['React', 'TypeScript', 'Vite', 'Cloudflare Workers', 'D1', 'Drizzle ORM', 'Tailwind CSS', 'Radix UI']
 heroImage: './assets/cover.jpg'
 link: 'https://duosync.vitoesposito.it'
 repository: 'https://github.com/bitoesposito/duosync'
 pubDate: '2025-11-20'
 ---
 
-DuoSync serve a trovare un momento libero in comune. Ognuno segna gli impegni della propria giornata e l'applicazione calcola due cose: quando sei libero tu e quando lo sono tutti insieme.
+DuoSync serve a trovare un'ora libera in comune. Ognuno segna gli impegni della giornata, e l'app mostra quando sei libero tu e quando lo sono tutti.
 
 import { ArrowRightIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Link } from '@/components/ui/link'
 import { Image } from 'astro:assets'
 import disponibilita from './assets/disponibilita.png'
-import impegni from './assets/impegni.png'
 import mobile from './assets/mobile.png'
 
 <div class="flex w-full justify-center">
   <Link href="https://duosync.vitoesposito.it" target="_blank" className="w-full">
     <Button variant="outline" size="lg" className="w-full justify-between">
-      Apri l'applicazione
+      Apri l'app
       <ArrowRightIcon className="w-4 h-4" />
     </Button>
   </Link>
 </div>
 
-## Contesto
+## Perché l'ho fatta
 
-Il problema di partenza era andare in palestra con un amico. Nessuno dei due aveva orari fissi, e ogni volta servivano dieci messaggi per scoprire che l'unica ora buona era già passata.
+Volevo andare in palestra con un amico. Nessuno dei due aveva orari fissi, e ogni volta servivano dieci messaggi per scoprire che l'unica ora buona era già passata.
 
-Il destinatario è un gruppo piccolo di persone che si conoscono e condividono una sola istanza dell'applicazione. Gli utenti sono profili, non account: si passa dall'uno all'altro da un menu in testata, senza credenziali. È una scelta che presuppone fiducia reciproca e un dispositivo condiviso o personale, e che in cambio elimina registrazione, password e recupero password.
+DuoSync guarda solo la giornata di oggi, perché la domanda era quella: oggi, a che ora?
 
-L'applicazione ragiona su **una giornata alla volta**, quella corrente. Non è un calendario e non conserva uno storico consultabile: serve a rispondere alla domanda di oggi.
+## Due barre
 
-## Com'è fatta
+La prima barra è la tua giornata: verde dove sei libero, grigio dove hai un impegno, viola dove dormi. La seconda mette insieme quelle di tutti e resta verde solo dove nessuno ha niente da fare. Accanto c'è il numero di fasce libere.
 
-<div class="overflow-x-auto">
-
-| Scelta | Cosa comporta |
-| --- | --- |
-| Next.js con App Router, rotte API nello stesso progetto | Validazione e accesso al database stanno lato server, il client chiama `/api/*` e non parla mai con PostgreSQL |
-| PostgreSQL con Drizzle ORM, schema in TypeScript | Lo schema è codice: le migrazioni si generano da lì, e i tipi delle query sono gli stessi dell'applicazione |
-| Orari come testo `HH:mm` e data separata | Il confronto tra intervalli è una comparazione di stringhe, senza fusi orari di mezzo |
-| Un context React per funzione (utenti, appuntamenti, disponibilità) | Lo stato resta locale alla funzione e i componenti restano presentazionali |
-| Service worker e chiavi VAPID | L'applicazione si installa e può ricevere notifiche push anche quando è chiusa |
-
+<div class="flex justify-center">
+  <Image src={disponibilita} alt="Le due barre di DuoSync: la propria giornata in alto, il tempo libero in comune sotto" width={480} densities={[2]} class="h-auto w-full max-w-[480px]" />
 </div>
 
-Il progetto porta con sé un `docker-compose` che alza database e applicazione insieme, e uno script di inizializzazione che crea le tabelle alla prima esecuzione.
-
-## Il primo avvio
-
-Alla prima apertura l'applicazione porta alla configurazione: si sceglie il nome del primo profilo e un **PIN di sei cifre**, che è la chiave dell'area di amministrazione. Subito dopo arrivano due proposte, installare l'applicazione e abilitare le notifiche, entrambe rifiutabili.
-
-Da quel momento la configurazione è fatta e la home non chiede più niente. I profili successivi si aggiungono dall'area amministrativa, protetta dal PIN, dove si creano, rinominano ed eliminano gli utenti. Eliminando un utente vengono rimossi anche tutti i suoi impegni, e il dialogo lo dichiara prima di procedere.
+Il sonno vale per tutti: se uno dorme, quell'ora non viene proposta a nessuno.
 
 ## Segnare un impegno
 
-Il modulo di inserimento ha due categorie, `Sonno` e `Altro`, perché dormire è l'impegno che riempie più ore e vale la pena separarlo dal resto.
+Le categorie sono due, Sonno e Altro. Dormire è l'impegno che occupa più ore, quindi l'ho tenuto separato dal resto.
 
-Si indica l'orario di inizio, poi si sceglie come chiudere l'intervallo: con un orario di **fine** oppure con una **durata** in ore e minuti. Esiste una voce «Fine giornata» per gli impegni che arrivano a mezzanotte. La descrizione è facoltativa.
-
-La validazione lavora mentre si scrive e dice sempre cosa non va: formato orario non valido, fine precedente all'inizio, sovrapposizione con un impegno già segnato. Nell'ultimo caso suggerisce il prossimo slot libero invece di limitarsi a rifiutare.
-
-Attivando «Ripeti» l'impegno diventa **ricorrente** e si scelgono i giorni della settimana, con due scorciatoie per tutta la settimana e per il solo fine settimana. Un ricorrente è un modello, non una copia per ogni giorno: viene applicato alla giornata quando quel giorno rientra tra quelli scelti, quindi modificarlo o cancellarlo non richiede di toccare centinaia di righe.
-
-## La lista degli impegni
-
-Gli impegni della giornata sono raggruppati per categoria, con orario, etichetta e descrizione. I ricorrenti che oggi non sono attivi stanno in una sezione a parte, ripiegata, con il loro numero: ci sono, ma non contano per oggi.
-
-In testa alla lista c'è **Conferma**, che non salva niente. Serve a dire agli altri che hai finito di compilare: manda una notifica push a chi l'ha abilitata, con il tuo nome. È il promemoria che rende superflui i dieci messaggi, perché l'applicazione non pretende che tutti la aggiornino ogni giorno.
+Metti l'ora di inizio e poi scegli se indicare la fine o la durata. Se l'orario si accavalla con un impegno che hai già segnato, l'app ti suggerisce il primo spazio libero. Quello che torna ogni settimana, come il lavoro, lo segni una volta sola e scegli i giorni.
 
 <div class="flex justify-center">
-  <Image src={impegni} alt="Lista impegni della giornata, raggruppata per categoria, con il pulsante Conferma" width={480} densities={[2]} class="h-auto w-full max-w-[480px]" />
+  <Image src={mobile} alt="DuoSync sul telefono: le due barre e la lista degli impegni di oggi" width={250} densities={[2]} class="h-auto w-[250px]" />
 </div>
 
-## Le due timeline
+Non ci sono password. In alto scegli chi sei e vedi la tua giornata: è fatta per poche persone che si conoscono e si fidano.
 
-La sezione della disponibilità è il motivo per cui l'applicazione esiste.
+## Com'è andata
 
-La prima barra è la tua giornata: verde dove sei libero, grigio dove hai un impegno, viola dove dormi. La seconda è l'intersezione di tutte le giornate: resta verde solo dove **nessuno** ha un impegno, e accanto porta il numero di slot liberi trovati e quanto tempo fanno in totale.
+La prima versione è di novembre 2025. A giugno l'ho riscritta tenendo lo stesso aspetto, e adesso gira su Cloudflare. L'interfaccia è in italiano e in inglese.
 
-Il calcolo raccoglie tutti i punti temporali di tutti gli utenti e crea un segmento tra ogni coppia di punti consecutivi. A ogni segmento assegna una categoria valutando quattro condizioni in quest'ordine: se qualcuno sta dormendo il segmento è sonno, se l'utente attivo ha un impegno è occupato, se sono liberi tutti è tempo condiviso, altrimenti è libero solo per lui.
-
-<div class="flex justify-center">
-  <Image src={disponibilita} alt="Timeline personale e timeline condivisa, con legenda e numero di slot liberi" width={480} densities={[2]} class="h-auto w-full max-w-[480px]" />
-</div>
-
-## Sul telefono
-
-Il telefono è il dispositivo previsto: l'applicazione si installa dalla schermata Home e si apre a schermo intero. Le colonne si impilano, il modulo di inserimento resta in cima e le timeline subito sotto.
-
-Dalle impostazioni si gestiscono le due cose che dipendono dal dispositivo, l'installazione e le notifiche, ciascuna con il proprio stato dichiarato: disponibile, già fatta, non supportata, oppure negata, nel qual caso l'applicazione spiega che va riabilitata dalle impostazioni del browser e non da lì.
-
-Testata e impostazioni contengono anche il cambio profilo, la lingua tra italiano e inglese, e il tema chiaro, scuro o di sistema.
-
-<div class="flex justify-center">
-  <Image src={mobile} alt="Layout su telefono: modulo di inserimento, disponibilità e lista impilati" width={250} densities={[2]} class="h-auto w-[250px]" />
-</div>
-
-## Cosa l'applicazione non fa
-
-- Non ha account. I profili non hanno password e chiunque apra l'istanza può usarli tutti; l'unica cosa protetta da PIN è la gestione degli utenti.
-- Non è un calendario. Si lavora sulla giornata corrente, senza vista settimanale, senza storico e senza la possibilità di pianificare la settimana prossima.
-- Non propone orari e non prenota niente. Mostra dove c'è spazio e la decisione resta alla conversazione.
-- Non è multi-gruppo: un'istanza serve un gruppo solo, e separare due gruppi significa due installazioni.
-- Non manda notifiche da sola. L'unica notifica esistente parte quando qualcuno preme «Conferma», e nessun promemoria automatico la accompagna.
-
-<details class="my-4 rounded-lg border border-border bg-muted/30">
-<summary class="cursor-pointer px-4 py-2 font-medium hover:bg-muted/50">Glossario</summary>
-<div class="px-4 pb-4">
-
-<div class="overflow-x-auto">
-
-| Termine | Significato |
-| --- | --- |
-| PWA | Applicazione web installabile: si aggiunge alla schermata Home e si apre senza barra del browser |
-| Service worker | Script tra applicazione e rete; qui riceve le notifiche push quando l'applicazione è chiusa |
-| VAPID | Coppia di chiavi che identifica il server autorizzato a inviare notifiche push a un browser |
-| ORM | Strato che traduce tra le tabelle del database e gli oggetti del linguaggio; qui Drizzle, con lo schema scritto in TypeScript |
-| Impegno ricorrente | Modello con i giorni della settimana, applicato alla giornata invece di essere copiato su ogni data |
-
-</div>
-
-</div>
-</details>
+Il codice è aperto, [su GitHub](https://github.com/bitoesposito/duosync): la versione online è nel ramo [refactor](https://github.com/bitoesposito/duosync/tree/refactor).

@@ -1,6 +1,6 @@
 ---
 title: 'VirtualCard'
-description: "Biglietto da visita digitale: ogni utente ha una pagina pubblica raggiungibile da uno slug e da un QR, con i contatti in pulsanti, il file vCard e il PDF del biglietto generati nel browser. Angular e NestJS con PostgreSQL e MinIO, dietro nginx. Documento delle funzioni: cosa fa ogni schermata e chi può fare cosa."
+description: "Un biglietto da visita digitale: una pagina con i tuoi contatti, un QR per aprirla e il PDF da stampare."
 tags: ['Angular', 'NestJS', 'PostgreSQL', 'TypeORM', 'Docker', 'MinIO', 'TypeScript', 'JWT', 'PrimeNG', 'QR Code']
 heroImage: './assets/image.jpg'
 link: 'https://github.com/bitoesposito/virtualcard'
@@ -8,87 +8,45 @@ repository: 'https://github.com/bitoesposito/virtualcard'
 pubDate: '2025-05-01'
 ---
 
-VirtualCard sostituisce il biglietto da visita di carta con una pagina pubblica. Ogni utente ha un indirizzo e un codice QR: chi lo inquadra trova nome, foto e contatti come pulsanti, e può salvare il contatto in rubrica o scaricare il biglietto in PDF.
+VirtualCard è un biglietto da visita digitale. Ogni persona ha una pagina con i suoi contatti e un codice QR per aprirla.
 
-## Contesto
+import { ArrowRightIcon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Link } from '@/components/ui/link'
 
-Il progetto è il lavoro finale del mio percorso di studi, ed è nato con un vincolo preciso: doveva essere un'applicazione completa, dal database al dominio, non un esercizio su una sola parte. Da qui la scelta di un fronte e un retro separati, un database relazionale, un archivio per i file e un proxy davanti a tutto, orchestrati insieme.
-
-Il destinatario è un'organizzazione che distribuisce biglietti ai propri membri. Non esiste registrazione libera: è un amministratore a creare l'utenza, e la persona riceve un'email per impostare la password e configurare il proprio profilo. L'interfaccia è in inglese, con il livello di traduzione già montato e una sola lingua caricata.
-
-![Le schermate dell'applicazione, dal login alla pagina pubblica](./assets/showcase.jpg)
-
-## Com'è fatta
-
-<div class="overflow-x-auto">
-
-| Componente | Scelta | Cosa comporta |
-| --- | --- | --- |
-| Fronte | Angular con PrimeNG | Moduli caricati su richiesta e separati tra area pubblica e area privata, con un guard sulla seconda |
-| Retro | NestJS con TypeORM | Controller sottili, servizi con la logica, validazione dichiarata sui DTO |
-| Database | PostgreSQL | Due entità separate, l'utenza con le credenziali e il profilo con i dati del biglietto |
-| File | MinIO, compatibile con S3 | Le foto stanno fuori dal database e vengono servite con URL firmati a scadenza |
-| Rete | nginx davanti a tutto | Un solo ingresso su HTTPS, con i certificati montati dal volume di Let's Encrypt |
-| Esecuzione | Docker Compose | Un comando alza proxy, fronte, retro, database e archivio file insieme |
-
+<div class="flex w-full justify-center">
+  <Link href="https://github.com/bitoesposito/virtualcard" target="_blank" className="w-full">
+    <Button variant="outline" size="lg" className="w-full justify-between">
+      Guarda il codice
+      <ArrowRightIcon className="w-4 h-4" />
+    </Button>
+  </Link>
 </div>
 
-Le due entità separate sono la decisione strutturale che conta. `users` tiene email, password cifrata con bcrypt, ruolo e token di reset; `user_profiles` tiene tutto quello che finisce sul biglietto. Una pagina pubblica legge quindi solo la seconda tabella, e non c'è modo che una credenziale finisca in una risposta pubblica per distrazione.
+## Perché l'ho fatto
 
-## Accesso e ruoli
+È il lavoro finale del mio percorso di studi. Doveva essere un'applicazione completa, dal database al dominio, e ho curato anche il resto: il logo, i colori, il disegno delle schermate.
 
-I ruoli sono due, amministratore e utente, e sono applicati con un guard sui controller invece che nell'interfaccia. Creare e elencare le utenze è riservato all'amministratore; modificare ed eliminare il proprio profilo è di entrambi.
+![Logo, caratteri e colori di VirtualCard](./assets/branding.jpg)
 
-Il recupero della password è in due passi, con due schermate distinte. «Recover Password» accetta l'email e invia un messaggio con un token; «Verify» accetta il token, la nuova password e la sua conferma. Il token ha una scadenza salvata accanto a sé nel database, quindi un collegamento vecchio smette di funzionare da solo.
+## La pagina
 
-## Il profilo
+Chi inquadra il QR trova nome, foto e pulsanti per scrivere su WhatsApp, aprire il sito, chiamare o mandare un'email. Un altro pulsante salva il contatto in rubrica, con telefono, email e sito già compilati. WhatsApp, sito e salvataggio del contatto si possono nascondere.
 
-La configurazione del profilo raccoglie nome, cognome, prefisso e numero di telefono, sito, foto e **slug**, cioè la parola che compare nell'indirizzo pubblico. Lo slug si controlla mentre si scrive, su un endpoint dedicato, perché deve essere unico e perché scoprirlo occupato solo al salvataggio costringerebbe a rifare il modulo.
+![Le schermate dell'applicazione, dal login alla pagina pubblica, e il biglietto stampato](./assets/showcase.jpg)
 
-La foto si carica per trascinamento o dal selettore, viene archiviata su MinIO e non finisce mai nel database, che ne conserva soltanto il riferimento.
+Il biglietto di carta c'è ancora: l'app prepara un PDF da stampare, con i dati e il QR che riporta alla pagina. Il PDF e il contatto li crea direttamente il browser.
 
-Tre interruttori decidono cosa comparirà sulla pagina pubblica: il pulsante di WhatsApp, quello del sito e il download del contatto. Un campo compilato non appare per forza: lo si abilita.
+## Dietro la pagina
 
-![I wireframe delle schermate principali](./assets/wireframe.jpg)
+È pensato per un'organizzazione che dà un biglietto ai suoi membri. Un amministratore crea l'utente, la persona riceve un'email, sceglie la password e compila il profilo. L'indirizzo della pagina lo sceglie lei, e mentre scrive scopre subito se è già preso.
 
-## La pagina pubblica
+Prima di arrivare all'interfaccia finale ho disegnato tutte le schermate principali. Mi è servito anche per capire quali dati dovevano passare fra il sito e il server.
 
-La pagina raggiungibile dallo slug è quella che si mostra agli altri. Porta foto, nome e i contatti come pulsanti diretti: scrivere su WhatsApp, aprire il sito, chiamare, mandare un'email, ciascuno presente solo se il dato c'è e l'interruttore è attivo.
+![I disegni preparatori delle schermate principali](./assets/wireframe.jpg)
 
-Due funzioni girano interamente nel browser, senza chiedere niente al server.
+Email e password stanno in una tabella, i dati del biglietto in un'altra. La pagina pubblica legge solo la seconda.
 
-Il **contatto** viene composto come file vCard e scaricato con il nome della persona: chi lo apre se lo ritrova in rubrica, con telefono, email e sito già compilati.
+## Com'è andata
 
-Il **biglietto in PDF** viene costruito su un modello vettoriale, in cui i dati vengono scritti con i caratteri del progetto e il codice QR viene generato al momento e inserito come immagine. Il risultato è un file pronto per la stampa, che riproduce il biglietto fisico con il QR che riporta alla pagina.
-
-![Il sistema di identità visiva del progetto](./assets/branding.jpg)
-
-## Cosa l'applicazione non fa
-
-- Non ha una registrazione pubblica. Un'utenza nasce solo da un amministratore, e chi arriva senza invito non ha modo di crearsene una.
-- Non misura niente. Nessun conteggio delle visite alla pagina pubblica, nessuna statistica sulle scansioni del QR.
-- Non gestisce più biglietti per persona: un'utenza ha un profilo, e quindi uno slug e una pagina.
-- Non ha temi o layout alternativi per la pagina pubblica: l'aspetto è uno solo per tutti.
-- Non è multilingua nei fatti. Il livello di traduzione esiste, ma il solo file caricato è l'inglese.
-- Non è pubblicata da nessuna parte: si esegue con Docker Compose, e non c'è un'istanza dimostrativa online.
-
-<details class="my-4 rounded-lg border border-border bg-muted/30">
-<summary class="cursor-pointer px-4 py-2 font-medium hover:bg-muted/50">Glossario</summary>
-<div class="px-4 pb-4">
-
-<div class="overflow-x-auto">
-
-| Termine | Significato |
-| --- | --- |
-| Slug | Parola leggibile che identifica una risorsa nell'indirizzo, al posto di un codice |
-| JWT | Token firmato che il client presenta a ogni richiesta per dimostrare di essere autenticato |
-| Guard | Componente che decide se una richiesta può proseguire; qui verifica il token e il ruolo |
-| DTO | Oggetto che descrive la forma dei dati in ingresso, su cui si dichiarano le regole di validazione |
-| vCard | Formato standard dei contatti, con estensione `.vcf`, che i telefoni importano in rubrica |
-| URL firmato | Collegamento temporaneo a un file privato, valido per un tempo limitato e senza credenziali |
-| MinIO | Archivio di file compatibile con il protocollo S3, eseguibile sulla propria infrastruttura |
-
-</div>
-
-</div>
-</details>
+Ci ho lavorato da maggio a giugno 2025. Online non c'è una versione da provare, ma il codice è aperto e si avvia con Docker: il [README](https://github.com/bitoesposito/virtualcard#readme) spiega come.

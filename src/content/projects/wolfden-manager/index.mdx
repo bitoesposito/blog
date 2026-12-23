@@ -1,6 +1,6 @@
 ---
 title: 'WolfDen Manager'
-description: "Applicazione desktop per gestire i turni alle postazioni di una sala LAN: sezioni, postazioni, timer con scadenza e avviso sonoro, scorciatoie da tastiera per ogni operazione. Electron e Next.js, dati sul dispositivo. Documento delle funzioni: cosa fa ogni comando e cosa succede allo scadere del tempo."
+description: "Un'app per il banco di una sala LAN: un timer per ogni postazione, colori che si leggono da lontano e scorciatoie da tastiera."
 tags: ['Electron', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Radix UI', 'Desktop App', 'Timer']
 heroImage: './assets/cover.jpg'
 link: 'https://github.com/bitoesposito/wolfden-manager'
@@ -8,123 +8,58 @@ repository: 'https://github.com/bitoesposito/wolfden-manager'
 pubDate: '2025-11-06'
 ---
 
-WolfDen Manager è un'applicazione desktop per chi sta al banco di una sala LAN: organizza le postazioni in sezioni, avvia un timer su ognuna e avvisa quando il turno finisce. Nasce dal rifacimento di un gestionale Java che un amico usava nella propria sala.
+WolfDen Manager è un'app per chi sta al banco di una sala LAN. Ogni postazione ha il suo timer, e quando il turno finisce l'app avvisa.
 
+import { ArrowRightIcon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Link } from '@/components/ui/link'
 import { Image } from 'astro:assets'
-import postazione from './assets/postazione.png'
 import menu from './assets/menu.png'
 
-## Contesto
-
-Chi la usa ha una cosa sola da fare mentre la usa: sapere, guardando lo schermo da lontano, quali postazioni stanno per liberarsi. Tutto il resto viene dopo. Da qui due conseguenze che si vedono in ogni schermata: il tempo rimanente è l'elemento più grande della postazione, e ogni operazione ha una scorciatoia da tastiera, perché al banco si lavora con una mano sola.
-
-L'applicazione gira su un solo computer, quello della cassa. Non c'è niente da configurare, niente da installare a parte l'applicazione stessa, e nessun account.
-
-## Com'è fatta
-
-<div class="overflow-x-auto">
-
-| Scelta | Cosa comporta |
-| --- | --- |
-| Electron con Next.js in esportazione statica | L'interfaccia è una pagina servita da file locali, quindi non serve un server né in sviluppo né nel pacchetto finale |
-| Radix UI per dialoghi e menu contestuali | I comandi arrivano da componenti accessibili da tastiera, il che rende gratuita metà delle scorciatoie |
-| Stato in `localStorage` | I dati restano sul dispositivo: nessuna rete, nessuna sincronizzazione, nessun servizio da tenere acceso |
-| Orari salvati come timestamp ISO completi di fuso | Un timer sopravvive alla chiusura dell'applicazione e regge il passaggio di mezzanotte |
-| `electron-builder` con destinazioni macOS e Windows | Il pacchetto si costruisce per entrambi i sistemi dallo stesso sorgente |
-
+<div class="flex w-full justify-center">
+  <Link href="https://github.com/bitoesposito/wolfden-manager/releases/latest" target="_blank" className="w-full">
+    <Button variant="outline" size="lg" className="w-full justify-between">
+      Scarica per Windows e Mac
+      <ArrowRightIcon className="w-4 h-4" />
+    </Button>
+  </Link>
 </div>
-
-Lo stato salvato ha un numero di versione. Se il formato letto non corrisponde a quello atteso, viene scartato invece di essere interpretato a metà, e l'applicazione riparte vuota.
-
-## La schermata
-
-In alto ci sono il marchio, l'orologio e tre comandi: l'interruttore dell'audio, quello del tema (chiaro, scuro, di sistema) e «Modalità modifica». Sotto, le sezioni una dopo l'altra, e dentro ogni sezione le postazioni in griglia.
-
-Una postazione libera mostra tre pulsanti di avvio rapido, 30 minuti, 1 ora e 2 ore. Una postazione occupata mostra l'orario di inizio, quello di fine e una barra con il tempo che resta.
 
 <div class="flex justify-center">
-  <Image src={postazione} alt="Postazione con timer attivo: orario di inizio e fine, barra del tempo rimanente" width={480} densities={[2]} class="h-auto w-full max-w-[480px]" />
+  <video controls class="w-full" preload="metadata">
+    <source src="/projects/wolfden-manager/demo.mp4" type="video/mp4" />
+    Il tuo browser non supporta il tag video.
+  </video>
 </div>
 
-## La barra del tempo
+## Perché l'ho fatta
 
-La barra non rappresenta la frazione di turno consumata, che su un turno da tre ore direbbe poco da lontano. Finché manca più di un'ora resta piena; nell'ultima ora si svuota in proporzione ai minuti che restano. Il colore cambia due volte: verde sopra i venti minuti, arancione sotto, rosso sotto i dieci.
+Un amico gestisce una sala LAN e segnava i turni con un vecchio programma in Java. Funzionava, ma era spartano e scomodo da usare tutti i giorni, così l'ho rifatto da capo. Nella pagina dei download c'è anche la versione vecchia, per chi vuole vedere la differenza.
 
-Allo scadere la barra continua oltre il pieno, fino a un massimo del doppio, e il numero diventa il tempo di sfondamento preceduto dal segno più. Una postazione scaduta da sette minuti si legge quindi come «+07:00 Scaduto» su fondo rosso, e non sparisce dalla griglia finché qualcuno non interviene.
+## Leggere da lontano
 
-Nello stesso momento parte un avviso sonoro, che l'interruttore in testata silenzia. Il suono viene sbloccato alla prima interazione dell'utente, perché il browser dentro Electron applica le stesse regole di riproduzione automatica di un browser normale.
+Chi sta al banco deve capire con un'occhiata quali postazioni stanno per liberarsi. Per questo il tempo che resta è la cosa più in vista.
 
-## Il menu della postazione
+Finché manca più di un'ora la barra resta piena, poi si svuota un po' alla volta. È verde fino a mezz'ora dalla fine, poi diventa gialla, arancione sotto i venti minuti e rossa sotto i dieci. Quando il tempo scade parte un suono e la postazione resta rossa, con i minuti di ritardo: «+07:15 Scaduto».
 
-Il tasto destro su una postazione apre il menu con tutte le operazioni sul suo timer. Su una postazione libera ci sono l'avvio a un'ora, gli avvii rapidi e la durata personalizzata. Su una occupata compaiono l'aggiunta e la rimozione di tempo, con i sottomenu da 5, 10, 15 e 30 minuti e da 1 e 2 ore, il tempo personalizzato, i dettagli del timer, l'azzeramento e lo scambio con un'altra postazione.
+## Con una mano sola
 
-In testa al menu ci sono tre comandi con la loro scorciatoia scritta accanto, e in fondo le due regole della rotellina. Il menu è anche la documentazione delle scorciatoie: chi lo apre due volte smette di aprirlo.
+Al banco si lavora con una mano sola, quindi per i comandi più usati c'è una scorciatoia che agisce sulla postazione sotto il mouse, senza doverla cliccare. `Ctrl` `1` avvia un'ora, o la aggiunge se il timer è già partito. `Ctrl` e la rotellina spostano la fine di un minuto alla volta.
+
+Con il tasto destro si apre il menu completo, che ha le scorciatoie scritte accanto ai comandi.
 
 <div class="flex justify-center">
-  <Image src={menu} alt="Menu contestuale di una postazione occupata, con le scorciatoie scritte accanto ai comandi" width={250} densities={[2]} class="h-auto w-[250px]" />
+  <Image src={menu} alt="Menu di una postazione occupata, con le scorciatoie accanto ai comandi" width={250} densities={[2]} class="h-auto w-[250px]" />
 </div>
 
-## Le scorciatoie
+Se un cliente cambia posto, «Scambia postazione» sposta anche il suo timer.
 
-Due valgono ovunque, le altre agiscono sulla postazione sotto il puntatore, senza bisogno di selezionarla prima.
+## La sala
 
-<div class="overflow-x-auto">
+Le postazioni sono divise in sezioni, per esempio PC e console. Nomi e disposizione si cambiano solo in «Modalità modifica», così durante il servizio non si rinomina niente per sbaglio.
 
-| Scorciatoia | Effetto |
-| --- | --- |
-| `Ctrl` `E` | Entra ed esce dalla modalità modifica |
-| `Ctrl` `M` | Silenzia e riattiva l'audio |
-| `Ctrl` `1` / `2` / `3` | Avvia un turno di 1 ora, 2 ore o 30 minuti; se il timer è già attivo aggiunge lo stesso tempo |
-| `Ctrl` `S` | Scambia la postazione con un'altra |
-| `Ctrl` `R` | Azzera il timer |
-| `Ctrl` + rotellina | Aggiunge o toglie un minuto |
-| `Ctrl` `Shift` + rotellina | Aggiunge o toglie cinque minuti |
+I dati restano sul computer del banco. Se chiudi l'app e la riapri, i timer sono ancora al punto giusto.
 
-</div>
+## Com'è andata
 
-Le scorciatoie si disattivano mentre si sta scrivendo in un campo di testo, e quelle legate al timer esistono solo quando un timer c'è.
-
-## Aggiungere tempo, in due modi
-
-Il dialogo del tempo personalizzato ha due modalità. Con «Durata» si sceglie un valore rapido tra più e meno 15 minuti, 30 minuti, 1 ora e 2 ore, oppure si scrivono ore e minuti. Con «Date/ora» si impostano direttamente data e ora di inizio e di fine, che è il modo per correggere un turno annotato male più che per prolungarlo.
-
-Il dialogo rifiuta tre casi con un messaggio esplicito: date o orari non validi, una fine precedente all'inizio, e la sottrazione di tempo da un timer non ancora avviato.
-
-«Dettagli timer» raccoglie in un solo pannello lo stato, il periodo e le durate: tempo rimanente, data e ora di inizio e di fine, durata iniziale e durata totale, che divergono appena si aggiunge o si toglie tempo.
-
-## Scambiare una postazione
-
-Quando un cliente cambia posto, il turno lo segue. «Scambia postazione» apre un elenco cercabile per nome di postazione o di sezione, segnala quali hanno già un timer attivo e sposta il timer su quella scelta. Se non ci sono altre postazioni, il dialogo lo dice invece di mostrare un elenco vuoto.
-
-## La modalità modifica
-
-La struttura della sala si cambia solo entrando in modalità modifica, così durante il servizio non si rinomina una postazione per sbaglio. Lì si aggiungono sezioni e postazioni, si riscrivono i nomi e si elimina.
-
-L'eliminazione chiede conferma, e `Shift` + clic la salta per chi sta rifacendo la sala da zero. Il salvataggio verifica che nessuna sezione e nessuna postazione sia rimasta senza nome, e se ne trova elenca quali. Eliminando tutte le postazioni dell'ultima sezione, la sezione resta: una sala senza sezioni non avrebbe un posto dove aggiungere la prima postazione.
-
-## Cosa l'applicazione non fa
-
-- Non comunica in rete. Niente sincronizzazione tra più computer, niente accesso da remoto: i dati vivono nel `localStorage` della macchina su cui gira.
-- Non gestisce il denaro. Non ci sono tariffe, conti o scontrini: l'applicazione governa il tempo delle postazioni e si ferma lì.
-- Non tiene uno storico. Un turno chiuso o azzerato non lascia traccia, e non esistono statistiche sulle giornate passate.
-- Non ha un'anagrafica dei clienti: le postazioni hanno un nome, le persone no.
-- Non esiste come applicazione web. Il pacchetto è per macOS e Windows, e l'esportazione statica di Next.js serve a farla girare dentro Electron.
-
-<details class="my-4 rounded-lg border border-border bg-muted/30">
-<summary class="cursor-pointer px-4 py-2 font-medium hover:bg-muted/50">Glossario</summary>
-<div class="px-4 pb-4">
-
-<div class="overflow-x-auto">
-
-| Termine | Significato |
-| --- | --- |
-| Electron | Contenitore che impacchetta un'interfaccia web come applicazione desktop, con il proprio browser incluso |
-| Esportazione statica | Build di Next.js che produce file HTML e JavaScript già pronti, senza un server che li generi a richiesta |
-| `localStorage` | Archivio chiave-valore del browser, locale al dispositivo e persistente tra un avvio e l'altro |
-| Timestamp ISO | Data e ora in formato standard con il fuso orario incluso, confrontabile senza ambiguità |
-| Riproduzione automatica | Regola che impedisce a una pagina di emettere suoni prima che l'utente ci abbia interagito |
-
-</div>
-
-</div>
-</details>
+L'ho iniziata il 6 novembre 2025 e l'11 c'era già la versione da scaricare. Il codice è aperto, [su GitHub](https://github.com/bitoesposito/wolfden-manager).
