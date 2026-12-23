@@ -1,0 +1,57 @@
+---
+title: 'Mine at Disco'
+description: "Una mod per Minecraft che fa andare il gioco a tempo con la tua musica: i mob ballano e i blocchi si rompono sul beat."
+tags: ['Minecraft', 'Java', 'Fabric', 'Audio', 'Open source']
+heroImage: './assets/cover.jpg'
+link: 'https://github.com/bitoesposito/mine-at-disco/releases/latest'
+repository: 'https://github.com/bitoesposito/mine-at-disco'
+pubDate: '2026-11-16'
+---
+
+Mine at Disco è una mod per Minecraft che fa andare il gioco a tempo con la tua musica. Scegli una canzone e i mob si mettono a ballare, gli alberi perdono foglie a ogni battuta e i blocchi si rompono sul beat.
+
+import { ArrowRightIcon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Link } from '@/components/ui/link'
+
+<div class="flex w-full justify-center">
+  <Link href="https://github.com/bitoesposito/mine-at-disco/releases/latest" target="_blank" className="w-full">
+    <Button variant="outline" size="lg" className="w-full justify-between">
+      Scarica la mod
+      <ArrowRightIcon className="w-4 h-4" />
+    </Button>
+  </Link>
+</div>
+
+<div class="flex justify-center">
+  <video controls class="w-full" preload="metadata">
+    <source src="/projects/mine-at-disco/demo.mp4" type="video/mp4" />
+    Il tuo browser non supporta il tag video.
+  </video>
+</div>
+
+Musica del video: [Dance the Night Away](https://freemusicarchive.org/music/beat-mekanik/single/dance-the-night-away) di Beat Mekanik, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), tagliata per il montaggio.
+
+## Perché l'ho fatta
+
+L'idea viene da Dead as Disco, un gioco in cui si combatte a ritmo di musica. Volevo la stessa sensazione in Minecraft, dove però si passa più tempo a scavare e a costruire che a combattere. Avevo in mente i montaggi che girano su TikTok, con gli effetti che cadono sulla musica, ma dal vivo mentre giochi.
+
+Mi ero dato una regola: con la mod accesa il gioco non doveva diventare peggiore.
+
+## Rompere un blocco a tempo
+
+In Minecraft tieni premuto il pulsante e dopo un po' il blocco si rompe. Quanto ci mette dipende dal blocco e dall'attrezzo. Per far cadere la rottura sul beat bisogna spostare quel momento, e io ho sbagliato in tutte e due le direzioni.
+
+Al primo tentativo il piccone di diamante non riusciva più a scavare la pietra. La mod rompeva il blocco un attimo prima del dovuto, il gioco non accettava l'anticipo e lo rimetteva al suo posto.
+
+Ho tolto l'anticipo e si è presentato il problema opposto. Un blocco da un decimo di secondo, aspettando il beat, poteva metterci più del triplo. Chi giocava era già passato a quello dopo, e il primo restava intero.
+
+Adesso il primo blocco si rompe quasi sempre con i tempi normali. Se continui a scavare, quelli dopo si spostano un po' alla volta finché non cadono a tempo.
+
+## Com'è andata
+
+La mod è nata in due giorni, a metà novembre. La musica può arrivare dai tuoi file oppure, in via sperimentale, da quello che sta suonando Windows in quel momento.
+
+La canzone si può anche incidere su un disco e mettere in un jukebox. Se ti allontani il volume cala, come con i dischi normali, e il gioco intorno continua ad andare a tempo.
+
+Serve Minecraft Java 26.3 con Fabric. Installazione e comandi sono nel [README](https://github.com/bitoesposito/mine-at-disco), in inglese.
